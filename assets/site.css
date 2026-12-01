@@ -309,7 +309,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* ---------- Footer ---------- */
 .petals { height: 3px; background: linear-gradient(90deg, var(--petal-blue) 0 25%, var(--petal-pink) 25% 50%, var(--petal-yellow) 50% 75%, var(--petal-green) 75% 100%); }
 .footer { background: var(--maroon-deep); color: var(--on-dark); padding-block: var(--s8) var(--s6); }
-.footer-top { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: var(--s7) var(--s6); }
+.footer-top { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); gap: var(--s7) var(--s6); }
 .footer-brand img { width: 64px; height: 64px; padding: 9px; object-fit: contain; background: var(--cream); border-radius: 50%; }
 .footer-brand b { display: block; margin-top: var(--s4); font-family: var(--font-display); font-weight: 500; font-size: 1.05rem; letter-spacing: 0.24em; text-transform: uppercase; }
 .footer-brand p { margin-top: var(--s2); max-width: 30ch; color: var(--on-dark-soft); font-size: var(--t-small); }
@@ -1002,4 +1002,37 @@ dialog.sheet::backdrop { background: rgb(27 12 22 / .55); }
   .reelv-copy p { margin: var(--s2) 0 var(--s4); }
   .reelv-copy .btn { width: 100%; max-width: 300px; }
   .reels .hs-dots { display: flex; }
+}
+
+/* Privacy and other text pages */
+.legal { max-width: 68ch; margin: 0 auto; }
+.legal h2 { margin: var(--s6) 0 var(--s3); font-size: var(--t-h3, 1.6rem); font-weight: 400; }
+.legal p, .legal li { line-height: 1.75; }
+.legal p + p { margin-top: var(--s3); }
+.legal ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s2); }
+
+/* ---------- Collection pages, saree facts and the saree guide (SEO pages) ---------- */
+.page-head .intro { max-width: 62ch; margin: var(--s4) auto 0; font-size: 1rem; color: var(--soft); }
+.page-head .crumbs { justify-content: center; margin-bottom: var(--s4); }
+.guide { max-width: 72ch; margin: 0 auto; }
+.guide h2 { margin: var(--s7) 0 var(--s3); font-size: var(--t-h3); font-weight: 400; }
+.guide h2:first-child { margin-top: 0; }
+.guide p, .guide li { line-height: 1.75; }
+.guide p + p { margin-top: var(--s3); }
+.guide ul { margin: var(--s3) 0 0; padding-left: 1.2em; display: grid; gap: var(--s2); }
+.guide a { color: var(--maroon); }
+.more-links { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: center; margin-top: var(--s5); }
+.more-links a { padding: 8px 14px; border: 1px solid var(--line); background: var(--paper); text-decoration: none; font-size: var(--t-small); transition: border-color .3s var(--ease), color .3s var(--ease); }
+.more-links a:hover { border-color: var(--maroon); color: var(--maroon); }
+.collection-more { padding-block: var(--s8); }
+.collection-more h2 { text-align: center; font-size: var(--t-h2); font-weight: 300; }
+.facts { padding-block: var(--s7); }
+.facts h2 { font-size: var(--t-h3); font-weight: 400; margin-bottom: var(--s4); }
+.facts dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--s3) var(--s6); margin: 0; max-width: 760px; }
+.facts dt { font-size: var(--t-label); letter-spacing: var(--track); text-transform: uppercase; color: var(--soft); padding-top: 3px; }
+.facts dd { margin: 0; }
+.facts dd a { color: var(--maroon); }
+@media (max-width: 860px) {
+  .facts dl { grid-template-columns: 1fr; gap: 2px; }
+  .facts dd { margin-bottom: var(--s3); }
 }

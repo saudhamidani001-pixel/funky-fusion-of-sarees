@@ -14,6 +14,9 @@ const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
 const HIDDEN = STORE.hidden || [];
 const SAREES = CATALOG.filter((p) => p.images.length > 0 && !HIDDEN.includes(p.id)); // sarees without photos, and those listed as hidden in store.js, stay off the site
 const findSaree = (id) => SAREES.find((p) => p.id === id);
+// Every saree saved when the pages were last built has its own page at sarees/<id>/ (built.js lists them). A saree added later in Sanity uses product.html?id= until the pages are rebuilt.
+const BUILT = window.BUILT_SAREES || [];
+const sareeUrl = (id) => (BUILT.includes(id) ? `sarees/${id}/` : `product.html?id=${id}`);
 const FABRICS = [...new Set(SAREES.map((p) => p.fabric))];
 const OCCASIONS = ["Bridal and Walima", "Mehndi and Mayun", "Wedding Guest", "Farewell and Party", "Daily Wear"].filter((o) => SAREES.some((p) => p.occasions.includes(o)));
 const priceOf = (p, colour) => (p.colours.find((c) => c.name === colour) || {}).price || p.price;
@@ -23,7 +26,7 @@ const CHEVRON = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColo
 const X_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg>`;
 function gallery(p, big) {
   const n = p.images.length;
-  return `<div class="track">${p.images.map((src, i) => `<a href="product.html?id=${p.id}"${i ? ' tabindex="-1"' : ""} aria-label="${esc(p.name)}, photo ${i + 1} of ${n}"><img src="${big ? src : small(src)}" alt="" loading="lazy" width="520" height="693"></a>`).join("")}</div>
+  return `<div class="track">${p.images.map((src, i) => `<a href="${sareeUrl(p.id)}"${i ? ' tabindex="-1"' : ""} aria-label="${esc(p.name)}, photo ${i + 1} of ${n}"><img src="${big ? src : small(src)}" alt="" loading="lazy" width="520" height="693"></a>`).join("")}</div>
       ${n > 1 ? `<button type="button" class="car-btn prev" aria-label="Previous photo" hidden>${CHEVRON("M10 3 5 8l5 5")}</button>
       <button type="button" class="car-btn next" aria-label="Next photo">${CHEVRON("M6 3l5 5-5 5")}</button>
       <span class="car-count" aria-hidden="true">1 / ${n}</span>` : ""}`;
@@ -37,7 +40,7 @@ function sareeCard(p) {
       <button type="button" class="quick-btn" data-quick="${p.id}" aria-label="Quick look at ${esc(p.name)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
     </div>
     <div class="card-body">
-      <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
+      <h3><a href="${sareeUrl(p.id)}">${esc(p.name)}</a></h3>
       <p class="card-fabric">${esc(p.fabric)}</p>
       <p class="price">${fromPrice ? "From " : ""}${money(p.price)}${p.compareAt ? `<s>${money(p.compareAt)}</s>` : ""}</p>
     </div>
@@ -93,7 +96,7 @@ function reviewCard(r) {
   return `<figure class="quote">
     <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M0 24V13.6C0 5.9 4.2 1.300 12 0l1.300 3.300C9.300 4.400 7.300 6.800 7 10h6v14H0Zm18 0V13.600C18 5.900 22.200 1.300 30 0l1.300 3.300C27.300 4.400 25.300 6.800 25 10h6v14H18Z" fill="currentColor"/></svg>
     <blockquote>${esc(r.text)}</blockquote>
-    <figcaption><b>${esc(r.name || "A customer")}</b>${r.city ? `, ${esc(r.city)}` : ""}${r.via ? `<span>Sent on ${esc(r.via)}</span>` : ""}${p ? `<a href="product.html?id=${p.id}">${esc(p.name)}</a>` : ""}</figcaption>
+    <figcaption><b>${esc(r.name || "A customer")}</b>${r.city ? `, ${esc(r.city)}` : ""}${r.via ? `<span>Sent on ${esc(r.via)}</span>` : ""}${p ? `<a href="${sareeUrl(p.id)}">${esc(p.name)}</a>` : ""}</figcaption>
   </figure>`;
 }
 const WHY = [
@@ -166,7 +169,7 @@ function drawDrawer() {
   const subtotal = cartSubtotal();
   document.getElementById("drawer-in").innerHTML = `<header class="sheet-head"><h2>Your bag</h2><button type="button" class="icon-btn" data-close aria-label="Close">${X_ICON}</button></header>` + (lines.length
     ? `<div class="drawer-list">${lines.map((l, i) => `<div class="mini-line">
-        <a href="product.html?id=${l.id}" tabindex="-1" aria-hidden="true"><img src="${small(l.image)}" alt=""></a>
+        <a href="${sareeUrl(l.id)}" tabindex="-1" aria-hidden="true"><img src="${small(l.image)}" alt=""></a>
         <div><b>${esc(l.saree.name)}</b><span class="note">${l.colour ? `${esc(l.colour)}, ` : ""}${money(l.price)}</span>
           <div class="qty"><button type="button" data-di="${i}" data-dd="-1" aria-label="One less">&minus;</button><input value="${l.qty}" readonly aria-label="Quantity"><button type="button" data-di="${i}" data-dd="1" aria-label="One more">+</button></div></div>
         <button type="button" class="remove" data-di="${i}" data-dd="0">Remove</button></div>`).join("")}</div>
@@ -212,7 +215,7 @@ function openQuick(id) {
           <div class="colours" role="group" aria-labelledby="q-colour-label">${p.colours.map((c, i) => `<button type="button" class="chip" data-qcolour="${esc(c.name)}" aria-pressed="${i === 0}">${esc(c.name)}</button>`).join("")}</div>` : ""}
         ${p.soldOut ? `<p class="note" style="margin-top:16px">This saree is sold out.</p>` : `<div class="buy stack"><button class="btn" id="q-buy" type="button">Book this saree</button><button class="btn-line" id="q-add" type="button">Add to bag</button></div>`}
         <p class="note" style="margin-top:16px">Delivery in ${STORE.deliveryDays}. Blouse piece included.</p>
-        <a class="link" href="product.html?id=${p.id}">See full details</a>
+        <a class="link" href="${sareeUrl(p.id)}">See full details</a>
       </div>
     </div>`;
   const price = () => {
@@ -311,10 +314,8 @@ function wireLayout() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav?.classList.contains("open")) { closeMenu(); btn.focus(); } });
   if (document.body.dataset.page === "shop") document.querySelector('.mast-nav a[href="shop.html"]')?.setAttribute("aria-current", "page");
   // Mark the collection being browsed in the maroon bar.
-  const here = new URLSearchParams(location.search).get("occasion");
-  if (document.body.dataset.page === "shop") document.querySelectorAll(".browse a").forEach((l) => {
-    const o = new URLSearchParams(l.search).get("occasion");
-    if (o === here) l.setAttribute("aria-current", "true");
+  document.querySelectorAll(".browse a").forEach((l) => {
+    if (l.pathname !== "/shop.html" && l.pathname === location.pathname) l.setAttribute("aria-current", "true");
   });
   document.querySelector(".mast .bag")?.addEventListener("click", (e) => {
     const page = document.body.dataset.page;
@@ -430,15 +431,17 @@ const pages = {
 
   shop() {
     const params = new URLSearchParams(location.search);
-    const state = { fabric: params.get("fabric") || "All", occasion: params.get("occasion") || "All", sort: "featured", q: (params.get("q") || "").trim() };
+    // A collection page (collections/<name>/) starts on its own fabric or occasion and keeps its own heading and address.
+    const preset = document.body.dataset.collection ? { fabric: document.body.dataset.fabric || "All", occasion: document.body.dataset.occasion || "All" } : null;
+    const state = { fabric: preset ? preset.fabric : params.get("fabric") || "All", occasion: preset ? preset.occasion : params.get("occasion") || "All", sort: "featured", q: (params.get("q") || "").trim() };
     const qInput = document.getElementById("q");
     if (qInput) qInput.value = state.q;
-    let drawn = false;
+    let drawn = !!preset; // a collection page already shows its sarees, so no fade-in on the first draw
     const el = { fabric: document.getElementById("f-fabric"), occasion: document.getElementById("f-occasion"), grid: document.getElementById("grid"), count: document.getElementById("count"), title: document.getElementById("shop-title") };
     const chips = (key, values) => ["All", ...values].map((v) => `<button class="chip" type="button" data-key="${key}" data-value="${esc(v)}" aria-pressed="${state[key] === v}">${esc(v)}</button>`).join("");
     const draw = () => {
-      el.fabric.innerHTML = `<span>Fabric</span>` + chips("fabric", FABRICS);
-      el.occasion.innerHTML = `<span>Occasion</span>` + chips("occasion", OCCASIONS);
+      if (el.fabric) el.fabric.innerHTML = `<span>Fabric</span>` + chips("fabric", FABRICS);
+      if (el.occasion) el.occasion.innerHTML = `<span>Occasion</span>` + chips("occasion", OCCASIONS);
       const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
       const hay = (p) => [p.name, p.fabric, p.occasions.join(" "), p.intro, p.points.join(" "), p.colours.map((c) => c.name).join(" ")].join(" ").toLowerCase();
       let list = SAREES.filter((p) => (state.fabric === "All" || p.fabric === state.fabric) && (state.occasion === "All" || p.occasions.includes(state.occasion)) && words.every((w) => hay(p).includes(w)));
@@ -450,8 +453,9 @@ const pages = {
       reveal(el.grid, drawn);
       drawn = true;
       const title = state.q ? `Results for \u201c${state.q}\u201d` : state.occasion !== "All" ? `${state.occasion} sarees` : state.fabric !== "All" ? `${state.fabric} sarees` : "All sarees";
-      el.title.textContent = title;
       el.count.textContent = `${list.length} ${list.length === 1 ? "saree" : "sarees"}`;
+      if (preset) return;
+      el.title.textContent = title;
       document.title = `${title} | ${STORE.name}`;
       const q = new URLSearchParams();
       if (state.fabric !== "All") q.set("fabric", state.fabric);
@@ -459,27 +463,28 @@ const pages = {
       if (state.q) q.set("q", state.q);
       history.replaceState(null, "", "shop.html" + (q.toString() ? "?" + q : ""));
     };
-    document.getElementById("filters").addEventListener("click", (e) => {
+    document.getElementById("filters")?.addEventListener("click", (e) => {
       const b = e.target.closest("[data-key]");
       if (!b) return;
       state[b.dataset.key] = b.dataset.value;
       draw();
     });
-    document.getElementById("sort").addEventListener("change", (e) => { state.sort = e.target.value; draw(); });
+    document.getElementById("sort")?.addEventListener("change", (e) => { state.sort = e.target.value; draw(); });
     document.getElementById("shop-search")?.addEventListener("submit", (e) => { e.preventDefault(); state.q = qInput.value.trim(); draw(); });
     draw();
   },
 
   product() {
-    const p = findSaree(new URLSearchParams(location.search).get("id"));
+    const p = findSaree(document.body.dataset.id || new URLSearchParams(location.search).get("id"));
     const root = document.getElementById("product");
     if (!p) {
       root.innerHTML = `<div class="empty"><h2>We couldn't find that saree.</h2><p>It may have sold out, or the link is old.</p><a class="btn" href="shop.html">See all sarees</a></div>`;
       document.getElementById("related-wrap").hidden = true;
       return;
     }
-    document.title = `${p.name}, ${p.fabric} saree | ${STORE.name}`;
-    // Product details for Google (rich results).
+    if (!document.body.dataset.id) document.title = `${p.name}, ${p.fabric} saree | ${STORE.name}`;
+    // Product details for Google (rich results). A saree page built by tools/build_seo.js already has them.
+    if (!document.querySelector("script[data-saree-ld]")) {
     const ld = document.createElement("script");
     ld.type = "application/ld+json";
     ld.textContent = JSON.stringify({
@@ -489,6 +494,7 @@ const pages = {
       offers: { "@type": "Offer", priceCurrency: "PKR", price: p.price, url: location.href, availability: `https://schema.org/${p.soldOut ? "OutOfStock" : "InStock"}` },
     });
     document.head.appendChild(ld);
+    }
     let colour = p.colours.length ? p.colours[0].name : "";
     root.innerHTML = `<div class="product">
       <div class="gallery">
@@ -496,7 +502,7 @@ const pages = {
         <div class="main-img">${p.soldOut ? `<span class="badge out">Sold out</span>` : `<span class="badge">On order</span>${p.badge ? `<span class="badge second">${esc(p.badge)}</span>` : ""}`}<img id="main-img" src="${p.images[0]}" alt="${esc(p.name)}, ${esc(p.fabric)} saree"></div>
       </div>
       <div class="product-info">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="shop.html?fabric=${encodeURIComponent(p.fabric)}">${esc(p.fabric)}</a></nav>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="${(window.FABRIC_PAGES || {})[p.fabric] || `shop.html?fabric=${encodeURIComponent(p.fabric)}`}">${esc(p.fabric)}</a></nav>
         <h1>${esc(p.name)}</h1>
         <p class="price" id="p-price"></p>
         <p class="booking" id="p-booking"></p>
@@ -576,8 +582,8 @@ const pages = {
       const subtotal = cartSubtotal();
       root.innerHTML = `<div class="cart-layout">
         <div>${lines.map((l, i) => `<div class="cart-item">
-          <a href="product.html?id=${l.id}" tabindex="-1" aria-hidden="true"><img src="${small(l.image)}" alt=""></a>
-          <div><h3><a class="text-link" href="product.html?id=${l.id}">${esc(l.saree.name)}</a></h3>
+          <a href="${sareeUrl(l.id)}" tabindex="-1" aria-hidden="true"><img src="${small(l.image)}" alt=""></a>
+          <div><h3><a class="text-link" href="${sareeUrl(l.id)}">${esc(l.saree.name)}</a></h3>
             <p class="note">${esc(l.saree.fabric)}${l.colour ? `, ${esc(l.colour)}` : ""}</p>
             <p class="price">${money(l.price)}</p>
             <div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="One less">&minus;</button><input value="${l.qty}" readonly aria-label="Quantity"><button type="button" data-i="${i}" data-d="1" aria-label="One more">+</button></div>

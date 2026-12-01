@@ -1,0 +1,5 @@
+# Every search engine and AI assistant may read the shop. Bag and checkout pages carry their own noindex.
+User-agent: *
+Allow: /
+
+Sitemap: https://funkyfusionsofsarees.com/sitemap.xml
